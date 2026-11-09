@@ -31,8 +31,8 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session->regenerate();
 
-            return redirect()->intended(route('dashboard'));
-             ->with('success', 'Selamat datang kembali, '.Auth::user()->name.'!');
+            return redirect()->intended(route('dashboard'))
+                ->with('success', 'Selamat datang kembali, '.Auth::user()->name.'!');
 
             return back()->withErrors([
                 'email' => 'Email atau password salah.',
@@ -49,7 +49,7 @@ class AuthController extends Controller
         $user = User::find($request->user_id);
         Auth::login($user);
 
-        return redirect()->route('dashboard');
+        return redirect()->route('dashboard')
          ->with('success', 'Berhasil alih akun sebagai:'.$user->name.' ('.user->role->label().')');
     }
 

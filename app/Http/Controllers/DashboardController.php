@@ -20,7 +20,7 @@ class DashboardController extends Controller
 
         if($user->isEmployee()) {
             $ticketQuery->where('user_id', $user->id);
-        }elseif ($user->isTecnician()){
+        }elseif ($user->isTechnician()){
             $ticketQuery->where(function ($q) use ($user) {
                 $q->where('assignee_to', $user->id)
                   ->orWhereNull('assignee_to');
@@ -34,12 +34,15 @@ class DashboardController extends Controller
             'open' => $allTickets->where('status', TicketStatus::Open)->count(),
             'in_progress' => $allTickets->where('status', TicketStatus::InProgress)->count(),
             'waiting' => $allTickets->where('status', TicketStatus::WaitingForUser)->count(),
-            'resolved' => $allTickets->where('ststus', TicketStatus::Resolved)->count(),
-            'closed' => $allTickets->where('status', TicketStatus::closed)->count(),
+            'resolved' => $allTickets->where('status', TicketStatus::Resolved)->count(),
+            'closed' => $allTickets->where('status', TicketStatus::Closed)->count(),
             'ai_assisted' => $allTickets->where('ai_summary')->count(),
         ];
 
-        $recentTickets = (clone $ticketQuery)->latest()->take->(6)->get();
+        $recentTickets = (clone $ticketQuery)
+        ->latest()
+        ->take(6)
+        ->get();
 
         $popularArticles = KnowledgeArticle::with('category')->where('is_published', true)->orderByDesc('views_count')->take(4)->get();
         

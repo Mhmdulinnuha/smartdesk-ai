@@ -9,7 +9,7 @@ use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\TicketActivity;
 use App\Models\User;
-use App\Services\AI\AIService;
+use App\Services\AIService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

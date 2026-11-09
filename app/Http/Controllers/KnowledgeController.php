@@ -17,9 +17,10 @@ class KnowledgeController extends Controller
     {
         $query = KnowledgeArticle::with(['category', 'author'])->where('is_published', true);
 
-        if = ($search = $request->input('search')){
+        if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('content', 'like', "%{$search}%");
             });
         }
 
@@ -27,18 +28,18 @@ class KnowledgeController extends Controller
             $query->where('category_id', $categoryId);
         }
 
-        $articles = $query->latest()->paginate(9)->withQueyString();
+        $articles = $query->latest()->paginate(9)->withQueryString();
         $categories = Category::all();
 
         return view('knowledge.index', compact('articles', 'categories'));
     }
 
-    public function show(KnowledgeArticle %article): View
+    public function show(KnowledgeArticle $article): View
     {
         $article->increment('views_count');
-        $article->load(['catgeory', 'author']);
+        $article->load(['category', 'author']);
 
-        $relatedArticles = KnowledgeArticle::where('category_id', $aricle->category_id)
+        $relatedArticles = KnowledgeArticle::where('category_id', $article->category_id)
         ->where('id', '!=', $article->id)
         ->where('is_published', true)
         ->take(3)
@@ -50,7 +51,7 @@ class KnowledgeController extends Controller
     public function create(): View
     {
         if (!Auth::user()->isEmployee()) {
-            abort(403, 'Hanya Teknisi dan Admin yang dapat membuat panduan.')
+            abort(403, 'Hanya Teknisi dan Admin yang dapat membuat panduan.');
         }
 
         $categories = Category::all();
@@ -77,7 +78,7 @@ class KnowledgeController extends Controller
             'slug' => $slug,
             'category_id' => $validated['category_id'],
             'created_by' => Auth::id(),
-            'content' =>$validated['content']
+            'content' =>$validated['content'],
             'is_published' => true,
         ]);
 
